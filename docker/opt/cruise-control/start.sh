@@ -6,7 +6,7 @@ cd /opt/cruise-control
 export KAFKA_HEAP_OPTS="--add-opens java.base/java.util=ALL-UNNAMED -XX:InitialRAMPercentage=30 -XX:MaxRAMPercentage=85 \
 -server -XX:+UseG1GC -XX:MaxGCPauseMillis=20 -XX:InitiatingHeapOccupancyPercent=35 -XX:+ExplicitGCInvokesConcurrent \
 -XX:MetaspaceSize=96m -XX:MinMetaspaceFreeRatio=50 -XX:MaxMetaspaceFreeRatio=80 \
--Djava.awt.headless=true -Dsun.net.inetaddr.ttl=60 \
+-Djava.awt.headless=true -Dsun.net.inetaddr.ttl=5 \
 -Dcom.sun.management.jmxremote.port=1090 \
 -Dcom.sun.management.jmxremote.rmi.port=1090 \
 -Dcom.sun.management.jmxremote.local.only=false \
