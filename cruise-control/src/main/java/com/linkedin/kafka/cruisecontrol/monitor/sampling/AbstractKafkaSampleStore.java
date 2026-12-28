@@ -48,6 +48,8 @@ public abstract class AbstractKafkaSampleStore implements SampleStore {
 
   protected volatile boolean _shutdown = false;
   protected Short _sampleStoreTopicReplicationFactor;
+  // Null if not configured. The topics then keep their current value, or use the default of the Kafka cluster.
+  protected Short _sampleStoreTopicMinInsyncReplicas;
   protected Producer<byte[], byte[]> _producer;
 
   protected void createProducer(Map<String, ?> config, String producerClientId) {
