@@ -26,6 +26,7 @@ import org.apache.kafka.clients.admin.NewTopic;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import static com.linkedin.kafka.cruisecontrol.KafkaCruiseControlUtils.minInsyncReplicas;
 import static com.linkedin.kafka.cruisecontrol.KafkaCruiseControlUtils.wrapTopic;
 import static com.linkedin.kafka.cruisecontrol.monitor.sampling.SamplingUtils.LOADING_PROGRESS;
 
@@ -38,6 +39,8 @@ import static com.linkedin.kafka.cruisecontrol.monitor.sampling.SamplingUtils.LO
  *   <li>{@link #PARTITION_METRIC_SAMPLE_STORE_ON_EXECUTION_TOPIC_CONFIG}: The config for Kafka topic name to store partition samples.</li>
  *   <li>{@link #PARTITION_METRIC_SAMPLE_STORE_ON_EXECUTION_TOPIC_REPLICATION_FACTOR_CONFIG}: The config for the replication factor of Kafka
  *   sample store topics, default value is set to {@link #DEFAULT_SAMPLE_STORE_TOPIC_REPLICATION_FACTOR}.</li>
+ *   <li>{@link #PARTITION_METRIC_SAMPLE_STORE_ON_EXECUTION_TOPIC_MIN_INSYNC_REPLICAS_CONFIG}: The config for the min insync replicas of
+ *   Kafka partition sample store topic, not set by default.</li>
  *   <li>{@link #PARTITION_METRIC_SAMPLE_STORE_ON_EXECUTION_TOPIC_PARTITION_COUNT_CONFIG}: The config for the number of partition for Kafka
  *   partition sample store topic, default value is set to {@link #DEFAULT_PARTITION_SAMPLE_STORE_TOPIC_PARTITION_COUNT}.</li>
  *   <li>{@link #PARTITION_METRIC_SAMPLE_STORE_ON_EXECUTION_TOPIC_RETENTION_TIME_MS_CONFIG}: The config for the minimal retention time for
@@ -55,6 +58,8 @@ public class KafkaPartitionMetricSampleOnExecutionStore extends AbstractKafkaSam
   public static final String PARTITION_METRIC_SAMPLE_STORE_ON_EXECUTION_TOPIC_CONFIG = "partition.metric.sample.store.on.execution.topic";
   public static final String PARTITION_METRIC_SAMPLE_STORE_ON_EXECUTION_TOPIC_REPLICATION_FACTOR_CONFIG =
       "partition.metric.sample.store.on.execution.topic.replication.factor";
+  public static final String PARTITION_METRIC_SAMPLE_STORE_ON_EXECUTION_TOPIC_MIN_INSYNC_REPLICAS_CONFIG =
+      "partition.metric.sample.store.on.execution.topic.min.insync.replicas";
   public static final String PARTITION_METRIC_SAMPLE_STORE_ON_EXECUTION_TOPIC_PARTITION_COUNT_CONFIG =
       "partition.metric.sample.store.on.execution.topic.partition.count";
   public static final String PARTITION_METRIC_SAMPLE_STORE_ON_EXECUTION_TOPIC_RETENTION_TIME_MS_CONFIG =
@@ -68,6 +73,7 @@ public class KafkaPartitionMetricSampleOnExecutionStore extends AbstractKafkaSam
     _sampleStoreTopicReplicationFactor = metricSampleStoreTopicReplicationFactorString == null
                                          || metricSampleStoreTopicReplicationFactorString.isEmpty()
                                          ? null : Short.parseShort(metricSampleStoreTopicReplicationFactorString);
+    _sampleStoreTopicMinInsyncReplicas = minInsyncReplicas(config, PARTITION_METRIC_SAMPLE_STORE_ON_EXECUTION_TOPIC_MIN_INSYNC_REPLICAS_CONFIG);
     String partitionSampleStoreTopicPartitionCountString = (String) config.get(
         PARTITION_METRIC_SAMPLE_STORE_ON_EXECUTION_TOPIC_PARTITION_COUNT_CONFIG);
     int partitionSampleStoreTopicPartitionCount = partitionSampleStoreTopicPartitionCountString == null
@@ -92,7 +98,7 @@ public class KafkaPartitionMetricSampleOnExecutionStore extends AbstractKafkaSam
 
       // New topics
       NewTopic partitionSampleStoreNewTopic = wrapTopic(_partitionMetricSampleStoreTopic, topicPartitionCount,
-                                                        replicationFactor, topicRetentionTimeMs);
+                                                        replicationFactor, _sampleStoreTopicMinInsyncReplicas, topicRetentionTimeMs);
       ensureTopicCreated(adminClient, partitionSampleStoreNewTopic);
     } finally {
       KafkaCruiseControlUtils.closeAdminClientWithTimeout(adminClient);
