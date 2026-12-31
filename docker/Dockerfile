@@ -103,6 +103,9 @@ RUN --mount=type=secret,id=JAVA_DOWNLOAD_APIKEY,env=JAVA_DOWNLOAD_APIKEY \
 	; \
 	rm openjdk.tgz*; \
 	\
+# jmods is only for jlink, and src.zip only for development: 130 MB that the service does not use
+	rm -rf "$JAVA_HOME/jmods" "$JAVA_HOME/lib/src.zip"; \
+	\
 	apt-mark auto '.*' > /dev/null; \
 	[ -z "$savedAptMark" ] || apt-mark manual $savedAptMark > /dev/null; \
 	apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false; \
