@@ -4,7 +4,8 @@ ARG java_version=25
 ARG java_download_version=${java_version}
 ARG java_download_base_url=https://download.oracle.com/java
 
-FROM gradle:jdk${java_version} AS build
+# The jars and the UI are the same for every architecture: build them once, on the platform of the builder.
+FROM --platform=$BUILDPLATFORM gradle:jdk${java_version} AS build
 
 ARG java_version
 USER root
@@ -23,7 +24,7 @@ RUN if [ ! -f /cruise-control/cruise-control/build/dependant-libs/cruise-control
     /cruise-control/cruise-control/build/dependant-libs/cruise-control-metrics-reporter.jar; \
   fi
 
-FROM node:26 AS ui
+FROM --platform=$BUILDPLATFORM node:26 AS ui
 RUN mkdir /src && cd /src && git clone https://github.com/amuraru/cruise-control-ui.git
 WORKDIR /src/cruise-control-ui
 RUN git fetch origin
